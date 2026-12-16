@@ -68,7 +68,7 @@ test("analyzes a nested ZIP locally and never exports README contents", async ({
   await upload(page, zip, "sample-app.zip");
   await expect(page.locator("#projectname")).toHaveText("sample-app");
   await expect(page.locator("#ecosystem")).toContainText("Node.js");
-  await expect(page.locator("#languages")).toContainText("TypeScript");
+  await expect(page.locator("#filetypes")).toContainText("TypeScript");
   await expect(page.locator("#tree")).not.toContainText("node_modules");
   const downloadEvent = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download JSON" }).click();
@@ -267,5 +267,5 @@ test("supports a flat ZIP without a wrapper folder and an empty ZIP", async ({ p
   const empty = makeZip({});
   await upload(page, empty, "empty-project.zip");
   await expect(page.locator("#projectname")).toHaveText("empty-project");
-  await expect(page.locator("#languages")).toContainText("No recognizable source files");
+  await expect(page.locator("#filetypes")).toContainText("No recognizable source files");
 });
