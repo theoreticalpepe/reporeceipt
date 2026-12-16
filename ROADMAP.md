@@ -4,11 +4,11 @@ The roadmap is directional, not a promise or release schedule.
 
 ## Foundation
 - [x] Local-first static app; no account or API.
-- [x] ZIP inventory, language breakdown, ecosystem signals.
+- [x] ZIP inventory, file-type breakdown, ecosystem signals.
 - [x] Demo, suggestions, JSON export, print report.
 - [x] Privacy and contribution documentation.
-- [x] Automated browser regression tests for demo, exports, ZIP analysis, and malformed archives.
-- [ ] Broader archive compatibility and deeper ZIP edge-case coverage.
+- [x] Cross-browser regression tests (Chromium and Firefox) for exports, ZIP integrity, safety limits, and archive mutation fuzzing.
+- [ ] Broader archive compatibility and additional ZIP format support.
 
 ## Project Passport
 - [ ] A richer project identity report with explicit evidence for every inference.
@@ -25,7 +25,7 @@ The roadmap is directional, not a promise or release schedule.
 
 ## Quality
 - [ ] Accessibility audit and localization.
-- [ ] ZIP64 support and robust archive edge-case coverage.
-- [ ] Browser test suite and performance budgets.
+- [ ] ZIP64 support.
+- [ ] Performance budgets.
 
 RepoReceipt will remain free and local-first. No feature should silently upload source code or introduce tracking.
