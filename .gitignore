@@ -4,7 +4,17 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Local test artifacts
+# Local dependencies and generated artifacts
+node_modules/
+playwright-report/
+test-results/
+coverage/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Archives and logs
 *.zip
 *.log
-coverage/
