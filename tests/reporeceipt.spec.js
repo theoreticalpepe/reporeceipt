@@ -181,3 +181,25 @@ test("the application makes no third-party network requests", async ({ page }) =
   await page.getByRole("button", { name: "Explore a demo" }).click();
   expect(external).toEqual([]);
 });
+
+test("share dialog exposes dialog semantics and closes with Escape", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore a demo" }).click();
+  await page.getByRole("button", { name: "Share card" }).click();
+  const dialog = page.getByRole("dialog", { name: "Your project, share-ready." });
+  await expect(dialog).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name: "Share card" })).toBeFocused();
+});
+
+test("rejects a local ZIP header whose filename disagrees with the central directory", async ({ page }) => {
+  const zip = makeZip({ "project/package.json": '{"dependencies":{"x":"1"}}' });
+  const { view, central } = locateRecords(zip);
+  const local = view.getUint32(central + 42, true);
+  zip[local + 30] ^= 1;
+  await page.goto("/");
+  await upload(page, zip);
+  await expect(page.getByRole("alert")).toContainText("name does not match");
+});
