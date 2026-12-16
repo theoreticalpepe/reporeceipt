@@ -11,7 +11,9 @@ http.createServer((req, res) => {
   const file = pathname === "/" ? path.join(root, "index.html") : target;
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end("Not found"); }
-    res.writeHead(200, { "Content-Type": file.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream", "Cache-Control": "no-store" });
+    const ext = path.extname(file).toLowerCase();
+    const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
+    res.writeHead(200, { "Content-Type": types[ext] || "application/octet-stream", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" });
     res.end(data);
   });
 }).listen(4173, "127.0.0.1");
