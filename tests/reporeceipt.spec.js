@@ -269,3 +269,29 @@ test("supports a flat ZIP without a wrapper folder and an empty ZIP", async ({ p
   await expect(page.locator("#projectname")).toHaveText("empty-project");
   await expect(page.locator("#filetypes")).toContainText("No recognizable source files");
 });
+
+test("handles a JSON null manifest without crashing the report", async ({ page }) => {
+  const zip = makeZip({
+    "project/package.json": "null",
+    "project/src/app.js": "export {}"
+  });
+  await page.goto("/");
+  await upload(page, zip);
+  await expect(page.locator("#projectname")).toHaveText("project");
+  await expect(page.locator("#stats")).toContainText("Dependencies");
+});
+
+test("counts recognized file types without treating extensionless files as languages", async ({ page }) => {
+  const zip = makeZip({
+    "project/LICENSE": "MIT",
+    "project/Makefile": "all:",
+    "project/src/app.js": "export {}"
+  });
+  await page.goto("/");
+  await upload(page, zip);
+  const typeStat = page.locator("#stats .stat").nth(1);
+  await expect(typeStat).toContainText("File types");
+  await expect(typeStat).toContainText("1");
+  await expect(page.locator("#filetypes")).toContainText("JavaScript");
+  await expect(page.locator("#filetypes")).not.toContainText("No extension");
+});
