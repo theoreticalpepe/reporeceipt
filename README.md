@@ -2,7 +2,7 @@
 
 **Your project has a story. Get the receipt.**
 
-RepoReceipt is a free, open-source, browser-local project analyzer. Drop in a ZIP and get a visual snapshot of its languages, recognizable ecosystems, dependencies, structure, repository signals, and practical next steps.
+RepoReceipt is a free, open-source, browser-local project analyzer. Drop in a ZIP and get a visual snapshot of its file types, recognizable ecosystems, dependencies, structure, repository signals, and practical next steps.
 
 ## Try it
 
@@ -26,7 +26,7 @@ No build step, API key, account, backend, or package installation is required.
 
 - Strict ZIP central-directory and local-header validation, bounded streaming decompression, and CRC integrity checks for the root package manifest.
 - Explicit archive, entry-count, total expanded-size, and per-file limits; skipped oversized or unsafe paths are reported.
-- Language inventory and approximate file-size summary.
+- File-type inventory and approximate uncompressed-size summary.
 - Detection of common project ecosystems and frameworks from filenames.
 - Dependency names from supported manifests.
 - Explainable repository signals (README, license, tests, CI, environment template, Dockerfile, security policy).
