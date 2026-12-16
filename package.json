@@ -1,0 +1,13 @@
+{
+  "name": "reporeceipt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser tests for the RepoReceipt static app",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "fflate": "^0.8.2"
+  }
+}
