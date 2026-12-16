@@ -12,7 +12,7 @@ Please do not publish exploitable details in a public issue. Contact the reposit
 
 - Analyze archives from sources you trust.
 - Do not treat RepoReceipt as a malware scanner or security audit.
-- The app validates ZIP directory and local-header boundaries, rejects encrypted and multi-disk archives, applies path and size limits, bounds manifest decompression, and checks manifest CRC values. It does not extract files to disk.
+- The app validates central-directory metadata, checks local-header bounds and CRC for the root package manifest it reads, rejects encrypted and multi-disk archives, applies path and size limits, and bounds manifest decompression. It does not extract files to disk.
 - Only the root package manifest is read for dependency names; other project file contents are not inspected.
 - No client-side archive parser can promise perfect safety.
 - Never add telemetry or upload behavior without explicit, informed user consent and clear documentation.
