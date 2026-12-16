@@ -55,7 +55,7 @@ The app itself remains static and dependency-free: edit `index.html`, `styles.cs
 3. Run `npx playwright install chromium firefox` once.
 4. Run `npm test`.
 
-The suite checks JavaScript syntax, demo rendering, SVG and JSON exports, nested and multi-package ZIPs, ignored and unsafe paths, encrypted/truncated/corrupt archives, metadata size mismatches, large-entry filtering, mobile overflow, dialog keyboard behavior, and absence of third-party runtime requests.
+The suite checks JavaScript syntax, demo rendering, SVG and JSON exports, nested and multi-package ZIPs, ignored and unsafe paths, encrypted/truncated/corrupt archives, metadata size mismatches, large-entry filtering, mobile overflow, dialog keyboard behavior, deterministic ZIP mutation fuzzing, and absence of third-party runtime requests.
 
 ## Contributing
 
