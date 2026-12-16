@@ -378,7 +378,7 @@ test("survives deterministic single-bit ZIP mutation fuzzing without uncaught pa
     const position = next() % mutated.length;
     mutated[position] ^= 1 << (next() % 8);
     await upload(page, mutated, `mutant-${i}.zip`);
-    await expect(page.locator("#results").or(page.getByRole("alert"))).toBeVisible();
+    await expect(page.locator("#results:not(.hidden), #error:not(.hidden)")).toBeVisible();
   }
   expect(pageErrors).toEqual([]);
 });
