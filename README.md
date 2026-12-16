@@ -24,7 +24,8 @@ No build step, API key, account, backend, or package installation is required.
 
 ## Current capabilities
 
-- ZIP central-directory parsing and local extraction of selected manifests.
+- Strict ZIP central-directory and local-header validation, bounded streaming decompression, and CRC integrity checks for the root package manifest.
+- Explicit archive, entry-count, total expanded-size, and per-file limits; skipped oversized or unsafe paths are reported.
 - Language inventory and approximate file-size summary.
 - Detection of common project ecosystems and frameworks from filenames.
 - Dependency names from supported manifests.
@@ -34,7 +35,7 @@ No build step, API key, account, backend, or package installation is required.
 
 ## Limits
 
-This is an explainable inventory, **not** a code-quality grade, vulnerability scanner, dependency audit, or security assessment. Signals only describe files visible in the archive. ZIP64 and encrypted archives are not currently supported. The analyzer skips common generated/vendor directories such as `.git`, `node_modules`, `dist`, `build`, `coverage`, and `vendor`. Very large archives and individual files are limited for browser safety.
+This is an explainable inventory, **not** a code-quality grade, vulnerability scanner, dependency audit, or security assessment. Signals only describe files visible in the archive. ZIP64 and encrypted archives are not currently supported. The analyzer skips common generated/vendor directories such as `.git`, `node_modules`, `dist`, `build`, `coverage`, and `vendor`. Archives are limited to 100 MB compressed, 15,000 entries, and 200 MB of declared uncompressed content. Individual files above 25 MB are omitted and disclosed in the report. ZIP64, encrypted, and multi-disk archives are not supported.
 
 ## Deploy on GitHub Pages
 
@@ -54,7 +55,7 @@ The app itself remains static and dependency-free: edit `index.html` and open it
 3. Run `npx playwright install chromium` once.
 4. Run `npm test`.
 
-The suite checks JavaScript syntax, demo rendering, SVG and JSON exports, a real nested ZIP, ignored folders, and malformed archives.
+The suite checks JavaScript syntax, demo rendering, SVG and JSON exports, nested and multi-package ZIPs, ignored and unsafe paths, encrypted/truncated/corrupt archives, metadata size mismatches, large-entry filtering, mobile overflow, dialog keyboard behavior, and absence of third-party runtime requests.
 
 ## Contributing
 
