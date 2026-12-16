@@ -9,7 +9,7 @@ RepoReceipt is a free, open-source, browser-local project analyzer. Drop in a ZI
 Open [RepoReceipt on GitHub Pages](https://theoreticalpepe.github.io/reporeceipt/), or run locally:
 
 1. Download or clone this repository.
-2. Open `index.html` in a current browser (Chrome, Edge, or Firefox).
+2. Keep `index.html`, `styles.css`, and `app.js` together, then open `index.html` in a current browser (Chrome, Edge, or Firefox).
 3. Choose a project ZIP or select **Explore a demo**.
 
 No build step, API key, account, backend, or package installation is required.
@@ -48,7 +48,7 @@ The included workflow deploys the repository root to GitHub Pages on pushes to `
 
 ## Development and tests
 
-The app itself remains static and dependency-free: edit `index.html` and open it in a browser. Automated browser regression tests use Node.js, Playwright, and fflate as development-only tools:
+The app itself remains static and dependency-free: edit `index.html`, `styles.css`, or `app.js` and open `index.html` in a browser. Automated browser regression tests use Node.js, Playwright, and fflate as development-only tools:
 
 1. Install Node.js 22 or newer.
 2. Run `npm install`.
