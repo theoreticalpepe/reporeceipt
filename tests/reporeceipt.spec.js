@@ -310,3 +310,49 @@ test("shows the file-path truncation note only when paths are actually omitted",
   await upload(page, over180);
   await expect(page.locator("#tree")).toContainText("additional paths omitted");
 });
+
+test("detects the actual project root when an OS metadata file is at archive root", async ({ page }) => {
+  const zip = makeZip({
+    ".DS_Store": "metadata",
+    "project/package.json": JSON.stringify({ dependencies: { rootApp: "1" } }),
+    "project/src/index.js": "export {}"
+  });
+  await page.goto("/");
+  await upload(page, zip, "mixed-wrapper.zip");
+  await expect(page.locator("#projectname")).toHaveText("project");
+  await expect(page.locator("#ecosystem")).toContainText("rootApp");
+  await expect(page.locator("#tree")).not.toContainText(".DS_Store");
+});
+
+test("accepts a valid ZIP archive comment", async ({ page }) => {
+  const original = makeZip({ "project/src/index.js": "ok" });
+  const { view, eocd } = locateRecords(original);
+  const comment = Buffer.from("RepoReceipt test comment");
+  const withComment = Buffer.concat([Buffer.from(original), comment]);
+  new DataView(withComment.buffer, withComment.byteOffset, withComment.byteLength)
+    .setUint16(eocd + 20, comment.length, true);
+  await page.goto("/");
+  await upload(page, withComment);
+  await expect(page.locator("#projectname")).toHaveText("project");
+});
+
+test("reads a stored (uncompressed) root manifest and verifies its CRC", async ({ page }) => {
+  const zip = makeZip({
+    "project/package.json": JSON.stringify({ dependencies: { storedDependency: "1" } })
+  }, { level: 0 });
+  await page.goto("/");
+  await upload(page, zip);
+  await expect(page.locator("#ecosystem")).toContainText("storedDependency");
+});
+
+test("rejects Windows-style traversal paths", async ({ page }) => {
+  const zip = makeZip({
+    "..\\outside.js": "bad",
+    "project/src/index.js": "good"
+  });
+  await page.goto("/");
+  await upload(page, zip, "windows-path.zip");
+  await expect(page.locator("#projectname")).toHaveText("project");
+  await expect(page.locator("#tree")).not.toContainText("outside.js");
+  await expect(page.locator("#subtitle")).toContainText("unsafe paths skipped");
+});
