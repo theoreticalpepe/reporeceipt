@@ -6,7 +6,7 @@ RepoReceipt is a free, open-source, browser-local project analyzer. Drop in a ZI
 
 ## Try it
 
-Open the GitHub Pages site once Pages is enabled, or run locally:
+Open [RepoReceipt on GitHub Pages](https://theoreticalpepe.github.io/reporeceipt/), or run locally:
 
 1. Download or clone this repository.
 2. Open `index.html` in a current browser (Chrome, Edge, or Firefox).
