@@ -203,3 +203,69 @@ test("rejects a local ZIP header whose filename disagrees with the central direc
   await upload(page, zip);
   await expect(page.getByRole("alert")).toContainText("name does not match");
 });
+
+test("rejects ZIP64 and multi-disk archive markers explicitly", async ({ page }) => {
+  const zip64 = makeZip({ "project/a.js": "x" });
+  const z = locateRecords(zip64);
+  z.view.setUint16(z.eocd + 8, 0xffff, true);
+  z.view.setUint16(z.eocd + 10, 0xffff, true);
+  await page.goto("/");
+  await upload(page, zip64, "zip64.zip");
+  await expect(page.getByRole("alert")).toContainText("ZIP64");
+  const multi = makeZip({ "project/a.js": "x" });
+  const m = locateRecords(multi);
+  m.view.setUint16(m.eocd + 4, 1, true);
+  await upload(page, multi, "multi-disk.zip");
+  await expect(page.getByRole("alert")).toContainText("Multi-disk");
+});
+
+test("enforces entry-count and total-expanded-size limits from directory metadata", async ({ page }) => {
+  const many = makeZip({ "project/a.js": "x" });
+  const a = locateRecords(many);
+  a.view.setUint16(a.eocd + 8, 15001, true);
+  a.view.setUint16(a.eocd + 10, 15001, true);
+  await page.goto("/");
+  await upload(page, many, "too-many.zip");
+  await expect(page.getByRole("alert")).toContainText("15,000");
+  const huge = makeZip({ "project/a.js": "x" });
+  const b = locateRecords(huge);
+  b.view.setUint32(b.central + 24, 201 * 1024 * 1024, true);
+  await upload(page, huge, "too-large-expanded.zip");
+  await expect(page.getByRole("alert")).toContainText("200 MB");
+});
+
+test("rejects unsupported compression when reading the root manifest", async ({ page }) => {
+  const zip = makeZip({ "project/package.json": '{"dependencies":{"x":"1"}}' });
+  const { view, central } = locateRecords(zip);
+  const local = view.getUint32(central + 42, true);
+  view.setUint16(central + 10, 99, true);
+  view.setUint16(local + 8, 99, true);
+  await page.goto("/");
+  await upload(page, zip);
+  await expect(page.getByRole("alert")).toContainText("Unsupported ZIP compression method");
+});
+
+test("escapes untrusted dependency names instead of rendering them as HTML", async ({ page }) => {
+  const dangerous = '<img src=x onerror="window.__xss=1">';
+  const zip = makeZip({ "project/package.json": JSON.stringify({ dependencies: { [dangerous]: "1" } }) });
+  await page.goto("/");
+  await upload(page, zip);
+  await expect(page.locator("#projectname")).toHaveText("project");
+  expect(await page.locator("#ecosystem img").count()).toBe(0);
+  expect(await page.evaluate(() => window.__xss || 0)).toBe(0);
+});
+
+test("supports a flat ZIP without a wrapper folder and an empty ZIP", async ({ page }) => {
+  const flat = makeZip({
+    "package.json": JSON.stringify({ dependencies: { flatRoot: "1" } }),
+    "src/app.js": "export {}"
+  });
+  await page.goto("/");
+  await upload(page, flat, "flat-project.zip");
+  await expect(page.locator("#projectname")).toHaveText("flat-project");
+  await expect(page.locator("#ecosystem")).toContainText("flatRoot");
+  const empty = makeZip({});
+  await upload(page, empty, "empty-project.zip");
+  await expect(page.locator("#projectname")).toHaveText("empty-project");
+  await expect(page.locator("#languages")).toContainText("No recognizable source files");
+});
