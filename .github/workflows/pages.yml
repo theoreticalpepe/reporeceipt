@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir -p site
           cp index.html site/index.html
+          sed -i "s/__BUILD_SHA__/${GITHUB_SHA}/g" site/index.html
           touch site/.nojekyll
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
@@ -40,10 +41,11 @@ jobs:
       - name: Verify published page
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          GITHUB_SHA: ${{ github.sha }}
         run: |
           for attempt in {1..12}; do
-            if curl --fail --silent --show-error "$PAGE_URL" -o /tmp/reporeceipt.html; then
-              if grep -q "RepoReceipt" /tmp/reporeceipt.html; then
+            if curl --fail --silent --show-error "$PAGE_URL?verify=$GITHUB_SHA" -o /tmp/reporeceipt.html; then
+              if grep -q "RepoReceipt" /tmp/reporeceipt.html && grep -q "$GITHUB_SHA" /tmp/reporeceipt.html; then
                 echo "Published page responds successfully: $PAGE_URL"
                 exit 0
               fi
