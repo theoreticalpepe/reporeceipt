@@ -357,3 +357,26 @@ test("rejects Windows-style traversal paths", async ({ page }) => {
   await expect(page.locator("#tree")).not.toContainText("outside.js");
   await expect(page.locator("#subtitle")).toContainText("unsafe paths skipped");
 });
+
+test("survives deterministic single-bit ZIP mutation fuzzing without uncaught page errors", async ({ page }) => {
+  const base = makeZip({
+    "fuzz-project/package.json": JSON.stringify({ dependencies: { fuzzFixture: "1" } }),
+    "fuzz-project/src/index.js": "export const ok = true;"
+  });
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/");
+  let seed = 0x5eed1234;
+  const next = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed;
+  };
+  for (let i = 0; i < 40; i++) {
+    const mutated = Buffer.from(base);
+    const position = next() % mutated.length;
+    mutated[position] ^= 1 << (next() % 8);
+    await upload(page, mutated, `mutant-${i}.zip`);
+    await expect(page.locator("#results").or(page.getByRole("alert"))).toBeVisible();
+  }
+  expect(pageErrors).toEqual([]);
+});
