@@ -295,3 +295,17 @@ test("counts recognized file types without treating extensionless files as langu
   await expect(page.locator("#filetypes")).toContainText("JavaScript");
   await expect(page.locator("#filetypes")).not.toContainText("No extension");
 });
+
+test("shows the file-path truncation note only when paths are actually omitted", async ({ page }) => {
+  const exactly180 = makeZip(Object.fromEntries(
+    Array.from({ length: 180 }, (_, i) => [`project/file-${i}.js`, "x"])
+  ));
+  await page.goto("/");
+  await upload(page, exactly180);
+  await expect(page.locator("#tree")).not.toContainText("additional paths omitted");
+  const over180 = makeZip(Object.fromEntries(
+    Array.from({ length: 181 }, (_, i) => [`project/file-${i}.js`, "x"])
+  ));
+  await upload(page, over180);
+  await expect(page.locator("#tree")).toContainText("additional paths omitted");
+});
