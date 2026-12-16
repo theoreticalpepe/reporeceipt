@@ -24,7 +24,7 @@ No build step, API key, account, backend, or package installation is required.
 
 ## Current capabilities
 
-- Strict ZIP central-directory and local-header validation, bounded streaming decompression, and CRC integrity checks for the root package manifest.
+- Strict ZIP central-directory validation; bounded streaming read of the root package manifest with local-header, actual-size, and CRC checks.
 - Explicit archive, entry-count, total expanded-size, and per-file limits; skipped oversized or unsafe paths are reported.
 - File-type inventory and approximate uncompressed-size summary.
 - Detection of common project ecosystems and frameworks from filenames.
