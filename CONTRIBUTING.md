@@ -15,11 +15,12 @@ Thanks for helping improve RepoReceipt.
 
 1. Describe the user problem and proposed change.
 2. Keep changes focused and document new detection rules.
-3. Test **Explore a demo**.
-4. Test at least one real ZIP with nested folders and common ignored directories.
-5. Test malformed, encrypted, and unsupported archives fail safely.
-6. Check narrow mobile layouts and keyboard operation.
-7. Confirm no source content is transmitted over the network.
+3. Run `npm install`, `npx playwright install chromium`, and `npm test`.
+4. Test **Explore a demo**.
+5. Test at least one real ZIP with nested folders and common ignored directories.
+6. Test malformed, encrypted, and unsupported archives fail safely.
+7. Check narrow mobile layouts and keyboard operation.
+8. Confirm no source content is transmitted over the network.
 
 ## Adding a detector
 
