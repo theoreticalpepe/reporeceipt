@@ -22,7 +22,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Install Chromium
+      - name: Install Chromium and Firefox
         run: npx playwright install --with-deps chromium firefox
       - name: Run browser tests
         run: npm test
