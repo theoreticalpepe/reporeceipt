@@ -97,17 +97,18 @@ test("rejects a central directory whose entry count is inconsistent", async ({ p
   await expect(page.getByRole("alert")).toContainText("central directory");
 });
 
-test("rejects encrypted ZIP entries before reading their contents", async ({ page }) => {
-  const zip = makeZip({ "project/package.json": '{"dependencies":{"x":"1"}}' });
-  const { view, central } = locateRecords(zip);
-  const local = view.getUint32(central + 42, true);
-  view.setUint16(central + 8, view.getUint16(central + 8, true) | 1, true);
-  view.setUint16(local + 6, view.getUint16(local + 6, true) | 1, true);
-  await page.goto("/");
-  await upload(page, zip);
-  await expect(page.getByRole("alert")).toContainText("Encrypted ZIP");
+test("rejects traditional, strong, and central-directory encryption flags", async ({ page }) => {
+  for (const bit of [1, 64, 8192]) {
+    const zip = makeZip({ "project/package.json": '{"dependencies":{"x":"1"}}' });
+    const { view, central } = locateRecords(zip);
+    const local = view.getUint32(central + 42, true);
+    view.setUint16(central + 8, view.getUint16(central + 8, true) | bit, true);
+    view.setUint16(local + 6, view.getUint16(local + 6, true) | bit, true);
+    await page.goto("/");
+    await upload(page, zip);
+    await expect(page.getByRole("alert")).toContainText("Encrypted ZIP");
+  }
 });
-
 test("detects CRC corruption in a root manifest", async ({ page }) => {
   const zip = makeZip({ "project/package.json": '{"dependencies":{"x":"1"}}' });
   const { view, central } = locateRecords(zip);
