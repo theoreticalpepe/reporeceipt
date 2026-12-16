@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, "..");
 http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
   const target = path.resolve(root, "." + pathname);
-  if (!target.startsWith(root + path.sep) && target !== path.join(root, "index.html")) {
+  if (pathname !== "/" && !target.startsWith(root + path.sep)) {
     res.writeHead(403); return res.end("Forbidden");
   }
   const file = pathname === "/" ? path.join(root, "index.html") : target;
