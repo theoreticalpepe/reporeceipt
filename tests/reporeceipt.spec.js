@@ -37,7 +37,7 @@ test("demo renders a report and exports a visual SVG and metadata-only JSON", as
   expect(report).not.toHaveProperty("readme");
 });
 
-test("analyzes a real nested ZIP locally", async ({ page }) => {
+test("analyzes a real nested ZIP locally", async ({ page }, testInfo) => {
   const zip = zipSync({
     "sample-app/package.json": strToU8(JSON.stringify({ name: "sample-app", dependencies: { react: "^18.0.0" } })),
     "sample-app/README.md": strToU8("# PRIVATE_README_SENTINEL"),
@@ -55,8 +55,9 @@ test("analyzes a real nested ZIP locally", async ({ page }) => {
   await expect(page.locator("#ecosystem")).toContainText("Node.js");
   await expect(page.locator("#languages")).toContainText("TypeScript");
   await expect(page.locator("#tree")).not.toContainText("node_modules");
+  const downloadEvent = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download JSON" }).click();
-  const download = await page.waitForEvent("download");
+  const download = await downloadEvent;
   const reportPath = testInfo.outputPath("real-report.json");
   await download.saveAs(reportPath);
   const reportText = await fs.readFile(reportPath, "utf8");
