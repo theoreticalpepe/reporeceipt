@@ -45,11 +45,15 @@ jobs:
           GITHUB_SHA: ${{ github.sha }}
         run: |
           for attempt in {1..12}; do
-            if curl --fail --silent --show-error "$PAGE_URL?verify=$GITHUB_SHA" -o /tmp/reporeceipt.html; then
-              if grep -q "RepoReceipt" /tmp/reporeceipt.html && grep -q "$GITHUB_SHA" /tmp/reporeceipt.html; then
-                echo "Published page responds successfully: $PAGE_URL"
-                exit 0
-              fi
+            if curl --fail --silent --show-error "$PAGE_URL?verify=$GITHUB_SHA" -o /tmp/reporeceipt.html &&
+              grep -q "RepoReceipt" /tmp/reporeceipt.html &&
+              grep -q "$GITHUB_SHA" /tmp/reporeceipt.html &&
+              curl --fail --silent --show-error "${PAGE_URL%/}/app.js?verify=$GITHUB_SHA" -o /tmp/reporeceipt.js &&
+              grep -q "async function runFile" /tmp/reporeceipt.js &&
+              curl --fail --silent --show-error "${PAGE_URL%/}/styles.css?verify=$GITHUB_SHA" -o /tmp/reporeceipt.css &&
+              grep -q ":root" /tmp/reporeceipt.css; then
+              echo "Published HTML, JavaScript, and CSS respond for commit $GITHUB_SHA: $PAGE_URL"
+              exit 0
             fi
             sleep 5
           done
