@@ -314,6 +314,7 @@ test("shows the file-path truncation note only when paths are actually omitted",
 test("detects the actual project root when an OS metadata file is at archive root", async ({ page }) => {
   const zip = makeZip({
     ".DS_Store": "metadata",
+    "README.md": "Archive-level notes",
     "project/package.json": JSON.stringify({ dependencies: { rootApp: "1" } }),
     "project/src/index.js": "export {}"
   });
