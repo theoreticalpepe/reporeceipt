@@ -26,7 +26,7 @@ async function upload(page, bytes, name = "fixture.zip") {
 
 test("inline application JavaScript parses", async () => {
   const html = await fs.readFile("index.html", "utf8");
-  const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
   expect(scripts.length).toBeGreaterThan(0);
   for (const match of scripts) new vm.Script(match[1]);
 });
