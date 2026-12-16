@@ -175,16 +175,20 @@ test("renders correctly at a narrow mobile viewport", async ({ page }) => {
   expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport);
 });
 
-test("the application makes no third-party network requests", async ({ page }) => {
+test("the application makes no third-party network requests during ZIP analysis", async ({ page }) => {
   const external = [];
   page.on("request", request => {
     if (!request.url().startsWith("http://127.0.0.1:4173/")) external.push(request.url());
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Explore a demo" }).click();
+  const zip = makeZip({
+    "private-project/package.json": JSON.stringify({ dependencies: { localOnly: "1" } }),
+    "private-project/src/app.js": "const privateSource = true;"
+  });
+  await upload(page, zip, "private-project.zip");
+  await expect(page.locator("#projectname")).toHaveText("private-project");
   expect(external).toEqual([]);
 });
-
 test("share dialog exposes dialog semantics and closes with Escape", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Explore a demo" }).click();
