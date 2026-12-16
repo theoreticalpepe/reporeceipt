@@ -24,11 +24,13 @@ async function upload(page, bytes, name = "fixture.zip") {
   });
 }
 
-test("inline application JavaScript parses", async () => {
+test("external application script and stylesheet are linked correctly", async () => {
   const html = await fs.readFile("index.html", "utf8");
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
-  expect(scripts.length).toBeGreaterThan(0);
-  for (const match of scripts) new vm.Script(match[1]);
+  const app = await fs.readFile("app.js", "utf8");
+  expect(html).toContain('src="app.js"');
+  expect(html).toContain('href="styles.css"');
+  expect(app).toContain('"use strict"');
+  new vm.Script(app);
 });
 
 test("demo renders and exports SVG plus metadata-only JSON", async ({ page }, testInfo) => {
